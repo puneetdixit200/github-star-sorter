@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "github-star-sorter"
+version = "1.0.0"
+description = "Categorize your GitHub starred repositories into folders like AI, DevOps, Frontend"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Jishanahmed AR Shaikh", email = "jishanahmedshaikh@gmail.com" }]
+keywords = ["github", "stars", "categorize", "organize", "repositories", "cli"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+requires-python = ">=3.8"
+dependencies = []
+
+[project.scripts]
+starsorter = "starsorter.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/jishanahmed-shaikh/github-star-sorter"
+Issues = "https://github.com/jishanahmed-shaikh/github-star-sorter/issues"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
