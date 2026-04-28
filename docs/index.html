@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>github-star-sorter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#fff;--surface:#f8fafc;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#f59e0b;--radius:8px;--mono:'JetBrains Mono',monospace}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+    nav{background:var(--bg);border-bottom:1px solid var(--border);padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+    .nav-brand{font-weight:700;font-family:var(--mono);font-size:.95rem}
+    .nav-links{display:flex;gap:1.5rem;font-size:.875rem}
+    .nav-links a{color:var(--muted);text-decoration:none}.nav-links a:hover{color:var(--text)}
+    .hero{max-width:900px;margin:0 auto;padding:5rem 2rem 3rem;text-align:center}
+    .hero h1{font-size:clamp(2rem,5vw,2.75rem);font-weight:700;letter-spacing:-.02em;margin-bottom:.75rem;font-family:var(--mono)}
+    .hero p{color:var(--muted);font-size:1.05rem;max-width:520px;margin:0 auto 2rem}
+    .hero-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
+    .btn{padding:.55rem 1.1rem;border-radius:var(--radius);font-size:.875rem;font-weight:500;transition:opacity .15s;display:inline-block;text-decoration:none}
+    .btn:hover{opacity:.8}
+    .btn-amber{background:var(--accent);color:#fff}
+    .btn-ghost{border:1px solid var(--border);color:var(--text)}
+    .install-box{max-width:480px;margin:0 auto 4rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .install-top{padding:.4rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);font-size:.7rem;color:var(--muted);font-family:var(--mono);display:flex;justify-content:space-between}
+    .copy-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:.7rem;padding:.1rem .4rem;border-radius:4px;font-family:'Inter',sans-serif}.copy-btn:hover{background:var(--border);color:var(--text)}
+    .install-cmd{padding:.85rem 1rem;font-family:var(--mono);font-size:.85rem}
+    .install-cmd .dollar{color:var(--accent)}
+    .section{max-width:900px;margin:0 auto;padding:0 2rem 4rem}
+    .section h2{font-size:1.4rem;font-weight:700;margin-bottom:1.5rem}
+    .terminal{background:#0f172a;border-radius:var(--radius);overflow:hidden}
+    .term-bar{background:#1e293b;padding:.5rem 1rem;display:flex;gap:.4rem;align-items:center}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .term-body{padding:1.25rem 1.5rem;font-family:var(--mono);font-size:.78rem;line-height:1.9;color:#cbd5e1;white-space:pre}
+    .c-g{color:#4ade80}.c-y{color:#fbbf24}.c-m{color:#64748b}.c-b{color:#60a5fa}
+    .cats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-top:1.5rem}
+    .cat-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem}
+    .cat-name{font-weight:600;font-size:.88rem;margin-bottom:.35rem}
+    .cat-kw{font-size:.72rem;color:var(--muted)}
+    .section-alt{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:3rem 2rem}
+    .section-inner{max-width:900px;margin:0 auto}
+    footer{border-top:1px solid var(--border);padding:2rem;text-align:center;font-size:.8rem;color:var(--muted)}
+    footer a{color:var(--muted)}.footer a:hover{color:var(--text)}
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="nav-brand">github-star-sorter</span>
+    <div class="nav-links">
+      <a href="#demo">Demo</a>
+      <a href="#categories">Categories</a>
+      <a href="https://github.com/jishanahmed-shaikh/github-star-sorter" target="_blank">GitHub</a>
+    </div>
+  </nav>
+  <section class="hero">
+    <h1>github-star-sorter</h1>
+    <p>Categorize your GitHub starred repositories into folders like AI, DevOps, Frontend. Zero dependencies.</p>
+    <div class="hero-actions">
+      <a class="btn btn-amber" href="https://github.com/jishanahmed-shaikh/github-star-sorter" target="_blank">View on GitHub</a>
+      <a class="btn btn-ghost" href="#demo">See Demo</a>
+    </div>
+    <div class="install-box">
+      <div class="install-top"><span>install</span><button class="copy-btn" onclick="copyInstall()">copy</button></div>
+      <div class="install-cmd"><span class="dollar">$</span> pip install github-star-sorter</div>
+    </div>
+  </section>
+  <section class="section" id="demo">
+    <h2>Example output</h2>
+    <div class="terminal">
+      <div class="term-bar"><div class="dot" style="background:#f85149"></div><div class="dot" style="background:#e3b341"></div><div class="dot" style="background:#3fb950"></div></div>
+      <div class="term-body"><span class="c-m">$</span> starsorter your-username --token ghp_xxx
+
+  Fetching starred repos for <span class="c-y">your-username</span>...
+
+  <span class="c-g">Done!</span> 342 repos sorted into 8 categories
+
+  <span class="c-y">AI                    </span> 127 repos
+  <span class="c-y">Frontend              </span>  58 repos
+  <span class="c-y">Backend               </span>  44 repos
+  <span class="c-y">DevOps                </span>  39 repos
+  <span class="c-y">CLI Tools             </span>  28 repos
+  <span class="c-y">Data                  </span>  22 repos
+  <span class="c-y">Security              </span>  14 repos
+  <span class="c-y">Miscellaneous         </span>  10 repos
+
+  Output: <span class="c-b">./stars/</span></div>
+    </div>
+  </section>
+  <section class="section-alt" id="categories">
+    <div class="section-inner">
+      <h2>8 categories out of the box</h2>
+      <div class="cats-grid">
+        <div class="cat-card"><div class="cat-name">AI</div><div class="cat-kw">llm, openai, langchain, pytorch, rag, agent...</div></div>
+        <div class="cat-card"><div class="cat-name">DevOps</div><div class="cat-kw">docker, kubernetes, terraform, ci-cd, prometheus...</div></div>
+        <div class="cat-card"><div class="cat-name">Frontend</div><div class="cat-kw">react, vue, tailwind, typescript, nextjs...</div></div>
+        <div class="cat-card"><div class="cat-name">Backend</div><div class="cat-kw">fastapi, django, graphql, postgres, redis...</div></div>
+        <div class="cat-card"><div class="cat-name">CLI Tools</div><div class="cat-kw">cli, terminal, shell, automation, productivity...</div></div>
+        <div class="cat-card"><div class="cat-name">Security</div><div class="cat-kw">jwt, oauth, encryption, pentest, privacy...</div></div>
+        <div class="cat-card"><div class="cat-name">Data</div><div class="cat-kw">pandas, spark, dbt, airflow, visualization...</div></div>
+        <div class="cat-card"><div class="cat-name">Miscellaneous</div><div class="cat-kw">everything else</div></div>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <p>Built by <a href="https://github.com/jishanahmed-shaikh" target="_blank">Jishanahmed AR Shaikh</a> &nbsp;&middot;&nbsp; <a href="https://github.com/jishanahmed-shaikh/github-star-sorter" target="_blank">Source on GitHub</a> &nbsp;&middot;&nbsp; MIT License</p>
+  </footer>
+  <script>function copyInstall(){navigator.clipboard.writeText('pip install github-star-sorter');var b=document.querySelector('.copy-btn');b.textContent='copied!';setTimeout(()=>b.textContent='copy',2000)}</script>
+</body>
+</html>
