@@ -6,6 +6,7 @@ import tempfile
 
 import pytest
 
+from starsorter import cli
 from starsorter.categories import CATEGORIES, classify_repo
 from starsorter.exporter import export_json, export_markdown
 
@@ -32,7 +33,7 @@ class TestClassifyRepo:
         assert result == "CLI Tools"
 
     def test_miscellaneous_fallback(self):
-        result = classify_repo("random-project", "just a thing", [], None)
+        result = classify_repo("zzzz", "nothing relevant", [], None)
         assert result == "Miscellaneous"
 
     def test_categories_dict_has_required_keys(self):
@@ -99,3 +100,47 @@ class TestExportJson:
             export_json({"AI": [{"name": "test"}]}, path)
             data = json.loads(open(path).read())
             assert "AI" in data
+
+
+class TestCliMinStars:
+    def _repo(self, name, stars):
+        return {
+            "name": name,
+            "full_name": f"user/{name}",
+            "description": "",
+            "html_url": f"https://github.com/user/{name}",
+            "language": "Python",
+            "stargazers_count": stars,
+            "topics": ["llm"],
+        }
+
+    def test_add_repo_keeps_repos_at_or_above_min_stars(self):
+        categorized = {}
+
+        filtered = cli.add_repo(categorized, self._repo("popular", 100), min_stars=100)
+
+        assert filtered is False
+        assert categorized["AI"][0]["name"] == "popular"
+
+    def test_add_repo_filters_repos_below_min_stars(self):
+        categorized = {}
+
+        filtered = cli.add_repo(categorized, self._repo("small", 99), min_stars=100)
+
+        assert filtered is True
+        assert categorized == {}
+
+    def test_json_summary_reports_filtered_and_sorted_counts(self, monkeypatch, capsys):
+        repos = [
+            self._repo("small", 99),
+            self._repo("popular", 100),
+        ]
+        monkeypatch.setattr(cli, "iter_starred", lambda username, token=None: iter(repos))
+
+        cli.main(["testuser", "--json", "--min-stars", "100"])
+
+        output = json.loads(capsys.readouterr().out)
+        assert output["total"] == 2
+        assert output["filtered"] == 1
+        assert output["sorted"] == 1
+        assert output["categories"] == {"AI": 1}

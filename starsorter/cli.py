@@ -31,6 +31,8 @@ def main(argv=None) -> None:
                         metavar="DIR", help="Output directory (default: ./stars)")
     parser.add_argument("--format", "-f", choices=["markdown", "json", "both"],
                         default="markdown", help="Output format (default: markdown)")
+    parser.add_argument("--min-stars", type=int, default=0,
+                        help="Only include repositories with at least this many stars")
     parser.add_argument("--categories", action="store_true",
                         help="List available categories and exit")
     parser.add_argument("--json", action="store_true",
@@ -60,17 +62,13 @@ def main(argv=None) -> None:
 
     categorized: Dict[str, List[Dict]] = defaultdict(list)
     total = 0
+    filtered = 0
 
     try:
         for repo in iter_starred(args.username, token=args.token):
-            category = classify_repo(
-                repo["name"],
-                repo["description"],
-                repo["topics"],
-                repo["language"],
-            )
-            categorized[category].append(repo)
             total += 1
+            if add_repo(categorized, repo, args.min_stars):
+                filtered += 1
             if not args.json and total % 50 == 0:
                 print(f"  ...fetched {total} repos", file=sys.stderr)
     except PermissionError as exc:
@@ -83,7 +81,7 @@ def main(argv=None) -> None:
     if args.json:
         import json
         summary = {cat: len(repos) for cat, repos in sorted(categorized.items())}
-        print(json.dumps({"total": total, "categories": summary}))
+        print(json.dumps({"total": total, "filtered": filtered, "sorted": total - filtered, "categories": summary}))
         return
 
     # Export
@@ -91,7 +89,6 @@ def main(argv=None) -> None:
     if args.format in ("markdown", "both"):
         created += export_markdown(dict(categorized), args.output, args.username)
     if args.format in ("json", "both"):
-        import os
         json_path = os.path.join(args.output, "stars.json")
         created.append(export_json(dict(categorized), json_path))
 
@@ -100,10 +97,25 @@ def main(argv=None) -> None:
     r = _RESET if use_color else ""
     y = _YELLOW if use_color else ""
 
-    print(f"\n  {g}Done!{r} {total} repos sorted into {len(categorized)} categories\n")
+    print(f"\n  {g}Done!{r} {total} repos fetched, {filtered} filtered, {total - filtered} sorted into {len(categorized)} categories\n")
     for cat, repos in sorted(categorized.items(), key=lambda x: len(x[1]), reverse=True):
         print(f"  {b}{cat:<20}{r} {y}{len(repos):>4}{r} repos")
     print(f"\n  Output: {args.output}/")
+
+
+def add_repo(categorized: Dict[str, List[Dict]], repo: Dict, min_stars: int) -> bool:
+    """Add repo to categorized output unless it is below the star threshold."""
+    if repo["stargazers_count"] < min_stars:
+        return True
+
+    category = classify_repo(
+        repo["name"],
+        repo["description"],
+        repo["topics"],
+        repo["language"],
+    )
+    categorized.setdefault(category, []).append(repo)
+    return False
 
 
 if __name__ == "__main__":
